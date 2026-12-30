@@ -1,0 +1,15 @@
+// Confirmed higher-timeframe tuple
+// Guide and live chart: https://sidechair.trading/pine/docs/guide/pine-script-repainting
+//@version=6
+indicator("Confirmed higher-timeframe tuple", overlay = true)
+tf = input.timeframe("W", "Higher timeframe")
+// Repaints: the open higher-timeframe bar keeps changing until it closes.
+[liveHigh, liveLow] = request.security(syminfo.tickerid, tf, [high, low])
+// Doesn't repaint: the last closed higher-timeframe bar, fixed once it has closed.
+[prevHigh, prevLow] = request.security(syminfo.tickerid, tf, [high[1], low[1]], lookahead = barmerge.lookahead_on)
+breakout = ta.crossover(close, prevHigh) and barstate.isconfirmed
+plot(liveHigh, "Open bar high (repaints)", color = color.red, style = plot.style_stepline)
+plot(liveLow, "Open bar low (repaints)", color = color.red, style = plot.style_stepline)
+plot(prevHigh, "Last closed high", color = color.teal, linewidth = 2, style = plot.style_stepline)
+plot(prevLow, "Last closed low", color = color.teal, linewidth = 2, style = plot.style_stepline)
+plotshape(breakout, "Confirmed break", shape.triangleup, location.belowbar, color.teal, size = size.small)
